@@ -180,15 +180,7 @@
     topBtn?.classList.toggle("show", window.scrollY > 100);
     audioWrap?.classList.toggle("avoid-top", window.scrollY > 100);
   });
-
-  window.addEventListener("load", () => {
-    setTimeout(() => {
-      document.getElementById("intro")?.classList.add("intro-hide");
-      document.getElementById("app")?.classList.add("show");
-    }, 4000);
-  });
-
-  const ball1 = document.querySelector(".ball-1");
+const ball1 = document.querySelector(".ball-1");
   const ball2 = document.querySelector(".ball-2");
   const glow = document.querySelector(".cursor-glow");
   window.addEventListener("mousemove", event => {

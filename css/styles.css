@@ -19,13 +19,6 @@
     font-weight:700;
     font-display:swap;
 }
-@font-face{
-    font-family:'思源宋体';
-    src:url('../fonts/思源宋体.woff2') format('woff2');
-    font-weight:700;
-    font-display:swap;
-}
-
 /* =========================
    主题变量
 ========================= */
@@ -119,88 +112,6 @@ body{
     background:radial-gradient(circle, rgba(0,191,255,.35), transparent 70%);
     transform:translate(-50%,-50%);
     transition:left .12s linear, top .12s linear;
-}
-
-/* =========================
-   开场动画层 #intro（最高层级）
-========================= */
-#intro{
-    position:fixed;
-    inset:0;
-    z-index:99999;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-    overflow:hidden;
-    background:var(--bg);
-    transition:opacity 0.8s ease;
-}
-/* 开场层淡出 */
-#intro.intro-hide{
-    animation:introOut .8s ease forwards;
-}
-@keyframes introOut{
-    to{
-        opacity:0;
-        transform:translateY(-30px);
-        pointer-events:none;
-    }
-}
-/* 背景淡英文 */
-.intro-bg{
-    position:absolute;
-    font-size:5rem;
-    opacity:.05;
-    text-align:center;
-    line-height:1.2;
-    animation:floatText 6s ease-in-out infinite;
-}
-@keyframes floatText{
-    0%{ transform:translateY(0); }
-    50%{ transform:translateY(-10px); }
-    100%{ transform:translateY(0); }
-}
-/* 主标题 欢迎访问 */
-.intro-main{
-    font-family:'思源宋体';
-    font-size:clamp(4rem,10vw,8rem);
-    font-weight:700;
-    animation:drawText 2s ease forwards;
-}
-@keyframes drawText{
-    from{
-        opacity:0;
-        letter-spacing:20px;
-        transform:scale(.9);
-    }
-    to{
-        opacity:1;
-        letter-spacing:0;
-        transform:scale(1);
-    }
-}
-/* 底部英文副标题 */
-.intro-sub{
-    position:absolute;
-    bottom:18%;
-    letter-spacing:4px;
-    opacity:.6;
-}
-
-/* =========================
-   主体容器 #app 入场动画（核心修复重复样式）
-========================= */
-#app{
-    opacity:0;
-    transform:translateY(30px);
-    pointer-events:none;
-    transition:all 1.2s ease;
-}
-#app.show{
-    opacity:1;
-    transform:translateY(0);
-    pointer-events:auto;
 }
 
 /* =========================
@@ -1165,14 +1076,6 @@ body.dark .top-btn {
 }
 .hamburger-btn.active span:nth-child(3) {
   transform: rotate(-45deg) translate(8px, -8px);
-}
-
-body.menu-open #app{
-
-    transform:scale(.96);
-    filter:blur(3px);
-
-    transition:.45s ease;
 }
 
 /* 移动端适配 */
