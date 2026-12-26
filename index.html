@@ -48,7 +48,6 @@
 
 </div>
 
-<script src="js/theme.js"></script>
 
 <div class="bg">
     <div class="ball ball-1"></div>
@@ -60,11 +59,10 @@
 
     <div class="logo-area">
 
-         <img
-        src="images/avatar.jpg"
+         <img src="images/avatar.webp"
         alt="avatar"
         class="avatar"
-    >
+     width="256" height="246" fetchpriority="high">
 
     <span class="logo-text">
         北寂 Endisk
@@ -223,15 +221,15 @@
   <div class="project-wrap">
     <!-- 卡片1 -->
     <div class="project-card">
-      <img src="images/FirenzeOS.png" alt="FirenzeOS" class="card-img">
+      <img src="images/FirenzeOS.webp" alt="FirenzeOS" class="card-img" width="1086" height="1179" loading="lazy" decoding="async">
     </div>
     <!-- 卡片2 -->
     <div class="project-card">
-      <img src="images/LinexTV.png" alt="LinexTV" class="card-img">
+      <img src="images/LinexTV.webp" alt="LinexTV" class="card-img" width="1600" height="1738" loading="lazy" decoding="async">
     </div>
     <!-- 卡片3 -->
     <div class="project-card">
-      <img src="images/card3.png" alt="others" class="card-img">
+      <img src="images/card3.webp" alt="others" class="card-img" width="1600" height="1738" loading="lazy" decoding="async">
     </div>
   </div>
 </section>
@@ -258,7 +256,7 @@
 
 <!-- 音频悬浮按钮容器 -->
 <!-- 音频标签（必须保留，用于读取元数据） -->
-<audio id="myaudio" src="audio/7AND5 - Driftwood.mp3" loop preload="metadata"></audio>
+<audio id="myaudio" preload="none"></audio>
 
 <div class="custom-audio-wrapper" id="customAudioWrapper">
   <button class="custom-audio-sphere">
@@ -307,352 +305,9 @@ onclick="window.scrollTo({top:0,behavior:'smooth'})">
 返回顶部
 </button>
 
-<script>
-
-// ========== 歌曲列表：音频路径 + 封面路径 一一对应 ==========
-const musicList = [
-    {
-        audio: "audio/失落花园_ - 辞旧梦.mp3",
-        cover: "cover/失落花园_ - 辞旧梦.jpg"
-    },
-    {
-        audio: "audio/7AND5 - Driftwood.mp3",
-        cover: "cover/7AND5 - Driftwood.jpg"
-    },
-    {
-        audio: "audio/Jannik - Red Brick Fireplace (红砖壁炉).mp3",
-        cover: "cover/Jannik - Red Brick Fireplace (红砖壁炉).jpg"
-    },
-    {
-        audio: "audio/Phildel - The Kiss.mp3",
-        cover: "cover/Phildel - The Kiss.jpg"
-    },
-    {
-        audio: "audio/WavebeatsMusic - Inspiration.mp3",
-        cover: "cover/WavebeatsMusic - Inspiration.jpg"
-    }
-];
-let currentIndex = 0;
-const customAudio = new Audio();
-
-// ========== 全局 DOM 元素安全绑定 ==========
-const audio = document.getElementById('myaudio');
-const audioCoverBox = document.querySelector('.custom-album-cover');
-const songNameEl = document.getElementById('customSongName');
-const singerNameEl = document.getElementById('customSingerName');
-const progressFill = document.getElementById('customProgressFill');
-const timeCurrentEl = document.getElementById('customTimeCurrent');
-const timeTotalEl = document.getElementById('customTimeTotal');
-const playMainIcon = document.getElementById('customPlaySvg');
-
-const topBtn = document.querySelector('.top-btn');
-const audioWrap = document.querySelector('.custom-audio-wrapper');
-const prevBtn = document.getElementById('customPrevBtn');
-const nextBtn = document.getElementById('customNextBtn');
-
-// 音频基础设置
-audio.loop = false;
-audio.preload = "metadata";
-
-// 格式化秒数为 00:00 格式
-function formatTime(seconds) {
-    if (isNaN(seconds)) return "00:00";
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-}
-
-// ========== 解码文件名 解析歌手/歌曲 ==========
-function parseFileName(fileUrl) {
-    const decodeUrl = decodeURIComponent(fileUrl);
-    const fullName = decodeUrl.split('/').pop();
-    const fileName = fullName.replace(/\.mp3$/i, '');
-    const parts = fileName.split(' - ');
-
-    let singer = 'Unknown';
-    let song = 'Unknown Music';
-    if (parts.length >= 2) {
-        singer = parts[0].trim();
-        song = parts.slice(1).join(' ').trim();
-    } else {
-        song = fileName;
-    }
-    return { singer, song };
-}
-
-// 图片取色
-function getImageMainColor(img, callback) {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    canvas.width = img.width;
-    canvas.height = img.height;
-    ctx.drawImage(img, 0, 0);
-    try {
-        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-        let r = 0, g = 0, b = 0, count = 0;
-        for (let i = 0; i < imgData.length; i += 4) {
-            r += imgData[i];
-            g += imgData[i + 1];
-            b += imgData[i + 2];
-            count++;
-        }
-        r = Math.round(r / count);
-        g = Math.round(g / count);
-        b = Math.round(b / count);
-        callback(`rgb(${r},${g},${b})`);
-    } catch(e) {
-        callback('');
-    }
-}
-
-// 核心歌曲加载逻辑
-function loadMusic(index) {
-    if (index < 0 || index >= musicList.length) return;
-    currentIndex = index;
-    const item = musicList[currentIndex];
-
-    audio.src = item.audio;
-    audio.load();
-
-    const { singer, song } = parseFileName(item.audio);
-    if(songNameEl) {
-        songNameEl.classList.remove('scroll');
-        // 强制浏览器重绘（核心修复点）
-        void songNameEl.offsetWidth;
-        songNameEl.innerText = song;
-    }
-    if(singerNameEl) singerNameEl.innerText = singer;
-
- const img = new Image();
-    img.src = item.cover;
-    img.onload = function () {
-        if(audioCoverBox) {
-            audioCoverBox.innerHTML = '';
-            audioCoverBox.appendChild(img);
-        }
-        getImageMainColor(img, (color) => {
-            if(color) {
-                document.documentElement.style.setProperty('--main-color', color);
-                if(audioWrap) audioWrap.style.setProperty('--main-color', color);
-            } else {
-                document.documentElement.style.removeProperty('--main-color');
-                if(audioWrap) audioWrap.style.removeProperty('--main-color');
-            }
-        });
-    };
-
-    if(timeCurrentEl) timeCurrentEl.innerText = "00:00";
-    
-    // ✅ 延迟执行，确保 DOM 已更新
-    requestAnimationFrame(() => {
-        updateTextScroll();
-    });
-}
-
-// ========== 新版进度条与数字时间刷新 ==========
-function updateProgress() {
-    if (!audio.duration) return;
-    const percent = (audio.currentTime / audio.duration) * 100;
-    if(progressFill) progressFill.style.width = `${percent}%`;
-    if(timeCurrentEl) timeCurrentEl.innerText = formatTime(audio.currentTime);
-}
-audio.addEventListener('timeupdate', updateProgress);
-
-audio.addEventListener('loadedmetadata', () => {
-    if(timeTotalEl) timeTotalEl.innerText = formatTime(audio.duration);
-});
-
-// 播放完毕自动下一曲
-audio.addEventListener('ended', () => {
-    nextBtn.click();
-});
-
-// 计算滚动距离
-function calcScrollDistance(el) {
-    const containerWidth = el.parentElement.clientWidth;
-    const textWidth = el.scrollWidth;
-
-    if (textWidth <= containerWidth) return 0;
-
-    // 滚动距离 = 文字宽度 - 容器宽度 - 一点缓冲
-    return -(textWidth - containerWidth + 60);
-}
-
-// 溢出文本长名称滚动
-function checkTextOverflow(el) {
-    if (!el) return false;
-    // 创建一个临时的克隆元素来检测真实宽度
-    const clone = el.cloneNode(true);
-    clone.style.position = 'absolute';
-    clone.style.visibility = 'hidden';
-    clone.style.whiteSpace = 'nowrap';
-    clone.style.width = 'auto';
-    document.body.appendChild(clone);
-    const isOverflow = clone.scrollWidth > el.clientWidth;
-    document.body.removeChild(clone);
-    return isOverflow;
-}
-
-function updateTextScroll() {
-    if (!songNameEl) return;
-
-    // 1. 先清除旧动画
-    songNameEl.classList.remove('scroll');
-    songNameEl.style.animation = '';
-
-    // 2. 强制 reflow（比 offsetWidth 稳）
-    songNameEl.getBoundingClientRect();
-
-    // 3. 计算滚动距离
-    const distance = calcScrollDistance(songNameEl);
-
-    if (distance !== 0) {
-        // 4. 设置 CSS 变量
-        const duration = Math.max(10, songNameEl.textContent.length * 0.25);
-        songNameEl.style.setProperty('--scroll-distance', `${distance}px`);
-        songNameEl.style.animationDuration = `${duration}s`;
-
-        // 5. 重新启动动画（关键）
-        requestAnimationFrame(() => {
-            songNameEl.classList.add('scroll');
-        });
-    }
-}
-
-// 上下曲控制
-if(prevBtn) {
-    prevBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-    });
-}
-if(nextBtn) {
-    nextBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        let newIndex = currentIndex + 1;
-        if (newIndex >= musicList.length) newIndex = 0;
-        loadMusic(newIndex);
-        audio.play().catch(()=>{});
-    });
-}
-
-// 播放与暂停动作响应
-function togglePlay() {
-    if (audio.paused) {
-        audio.play().catch(e => {});
-    } else {
-        audio.pause();
-    }
-}
-
-const progressContainer = document.querySelector('.custom-progress-container');
-
-let isDragging = false;
-
-function updateAudioTimeByMouse(e) {
-    if (!audio.duration) return;
-
-    const rect = progressContainer.getBoundingClientRect();
-    let x = e.clientX - rect.left;
-    if (x < 0) x = 0;
-    if (x > rect.width) x = rect.width;
-
-    const percent = x / rect.width;
-    audio.currentTime = percent * audio.duration;
-    progressFill.style.width = `${percent * 100}%`;
-}
-
-/* 鼠标按下 */
-progressContainer.addEventListener('mousedown', (e) => {
-    isDragging = true;
-    updateAudioTimeByMouse(e);
-});
-
-/* 鼠标移动 */
-document.addEventListener('mousemove', (e) => {
-    if (!isDragging) return;
-    updateAudioTimeByMouse(e);
-});
-
-/* 鼠标松开 */
-document.addEventListener('mouseup', () => {
-    isDragging = false;
-});
-
-/* 拖动时暂停自动更新，防止抖动 */
-audio.addEventListener('timeupdate', () => {
-    if (isDragging) return;
-    updateProgress();
-});
-
-// ========== 监听播放状态，精准控制图标和半透明度 ==========
-audio.addEventListener('play', () => {
-    const playBtnBox = document.querySelector('.custom-btn-play');
-    if(playBtnBox) playBtnBox.classList.add('is-playing'); // 切换为暂停图标
-});
-
-audio.addEventListener('pause', () => {
-    const playBtnBox = document.querySelector('.custom-btn-play');
-    if(playBtnBox) playBtnBox.classList.remove('is-playing'); // 切换为播放图标
-});
-
-// ========== 页面点击解锁播放 ==========
-document.addEventListener('click', function playAudioOnce() {
-    if (audio.paused) audio.play().catch(() => {});
-    document.removeEventListener('click', playAudioOnce);
-});
-
-// ========== 滚动避让 ==========
-window.addEventListener('scroll', () => {
-    topBtn.classList.toggle('show', window.scrollY > 100);
-    audioWrap.classList.toggle('avoid-top', window.scrollY > 100);
-});
-
-// ========== 开场动画 ==========
-window.addEventListener('load', () => {
-    setTimeout(() => {
-        document.getElementById('intro').classList.add('intro-hide');
-        document.getElementById('app').classList.add('show');
-    }, 4000);
-});
-
-// ========== 光球 + 光标光晕 ==========
-const ball1 = document.querySelector('.ball-1');
-const ball2 = document.querySelector('.ball-2');
-document.addEventListener('mousemove', e => {
-    const x = e.clientX / window.innerWidth;
-    const y = e.clientY / window.innerHeight;
-    ball1.style.transform = `translate(${x * 100}px,${y * 100}px)`;
-    ball2.style.transform = `translate(${-x * 80}px,${-y * 80}px)`;
-});
-
-const glow = document.querySelector('.cursor-glow');
-document.addEventListener('mousemove', e => {
-    glow.style.left = e.clientX + 'px';
-    glow.style.top = e.clientY + 'px';
-});
-
-// ========== 主题切换 ==========
-function initTheme() {
-    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.body.classList.toggle('dark', isDark);
-}
-function toggleTheme() {
-    document.body.classList.toggle('dark');
-}
-document.addEventListener('DOMContentLoaded', initTheme);
-
-// ========== 页面初始化加载第一首 ==========
-document.addEventListener('DOMContentLoaded', () => {
-    loadMusic(currentIndex);
-    // 延迟一点时间确保DOM完全渲染
-    setTimeout(() => {
-        updateTextScroll();
-    }, 300);
-    window.addEventListener('resize', updateTextScroll);
-});
-
-</script>
-<script src="js/articles.js"></script>
+<script src="js/theme.js" defer></script>
+<script src="js/home.js" defer></script>
+<script src="js/articles.js" defer></script>
 
 </body>
 </html>

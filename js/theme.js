@@ -2,7 +2,7 @@
   完整版主题脚本：支持 系统主题 + 手动切换 + 本地存储 + 多页面同步
 */
 const darkModeMedia = window.matchMedia('(prefers-color-scheme: dark)');
-const THEME_BTN_CLASS = '.icon-btn';
+const THEME_BTN_CLASS = '.theme-btn';
 const HTML_ROOT = document.documentElement;
 
 // 读取本地存储的主题
@@ -14,6 +14,13 @@ function getLocalTheme() {
 function setTheme(isDark) {
   HTML_ROOT.classList.toggle('dark', isDark);
 }
+
+function toggleTheme() {
+  const isDark = !HTML_ROOT.classList.contains('dark');
+  setTheme(isDark);
+  localStorage.setItem('siteTheme', isDark ? 'dark' : 'light');
+}
+window.toggleTheme = toggleTheme;
 
 // 初始化主题
 function initTheme() {
@@ -33,12 +40,7 @@ function bindThemeBtn() {
   const themeBtn = document.querySelector(THEME_BTN_CLASS);
   if (!themeBtn) return;
 
-  themeBtn.addEventListener('click', () => {
-    const nowDark = !HTML_ROOT.classList.contains('dark');
-    setTheme(nowDark);
-    // 存入本地存储，所有页面共享
-    localStorage.setItem('siteTheme', nowDark ? 'dark' : 'light');
-  });
+  themeBtn.addEventListener('click', toggleTheme);
 }
 
 // 监听系统主题自动切换
@@ -67,7 +69,7 @@ if(wrap){
     let startX;
     let startScroll;
 
-    wrap.addEventListener('mousedown',(e)=>{
+    wrap?.addEventListener('mousedown',(e)=>{
 
         isDown = true;
 
@@ -105,7 +107,7 @@ if(wrap){
         }
     });
 
-    wrap.addEventListener('mousemove',(e)=>{
+    wrap?.addEventListener('mousemove',(e)=>{
 
         if(!isDown) return;
 
@@ -142,7 +144,7 @@ if(wrap){
 let touchStartX = 0;
 let touchScroll = 0;
 
-wrap.addEventListener('touchstart',(e)=>{
+wrap?.addEventListener('touchstart',(e)=>{
 
     touchStartX =
         e.touches[0].pageX;
@@ -151,7 +153,7 @@ wrap.addEventListener('touchstart',(e)=>{
         wrap.scrollLeft;
 });
 
-wrap.addEventListener('touchmove',(e)=>{
+wrap?.addEventListener('touchmove',(e)=>{
 
     const move =
         e.touches[0].pageX -
@@ -500,19 +502,4 @@ document.addEventListener('DOMContentLoaded', function () {
     centerInitial();
     setupCardClickEvents();
   }, 100);
-});
-
-// 在点击事件中添加一个轻微的缩放效果
-card.addEventListener('click', (e) => {
-  if (isDown) return;
-  
-  // 添加点击动画
-  card.style.transition = 'transform 0.1s ease';
-  card.style.transform = 'scale(0.98)';
-  
-  setTimeout(() => {
-    card.style.transform = 'scale(1)';
-  }, 100);
-  
-  snapToCard(index);
 });

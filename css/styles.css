@@ -3,23 +3,27 @@
 ========================= */
 @font-face{
     font-family:'OPPOSans';
-    src:url('../fonts/OPPOSans-Regular.ttf') format('truetype');
+    src:url('../fonts/OPPOSans-Regular.woff2') format('woff2');
     font-weight:400;
+    font-display:swap;
 }
 @font-face{
     font-family:'OPPOSans';
-    src:url('../fonts/OPPOSans-Medium.ttf') format('truetype');
+    src:url('../fonts/OPPOSans-Medium.woff2') format('woff2');
     font-weight:500;
+    font-display:swap;
 }
 @font-face{
     font-family:'OPPOSans';
-    src:url('../fonts/OPPOSans-Bold.ttf') format('truetype');
+    src:url('../fonts/OPPOSans-Bold.woff2') format('woff2');
     font-weight:700;
+    font-display:swap;
 }
 @font-face{
     font-family:'思源宋体';
-    src:url('../fonts/思源宋体.otf') format('truetype');
+    src:url('../fonts/思源宋体.woff2') format('woff2');
     font-weight:700;
+    font-display:swap;
 }
 
 /* =========================
