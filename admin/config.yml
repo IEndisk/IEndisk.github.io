@@ -4,7 +4,7 @@
 backend:
   name: turbo-github
   # 在 Decap Turbo 站点 Overview 页面复制 Site ID，替换下面这一行
-  turbo_site_id: "在这里粘贴你的-Turbo-Site-ID"
+  turbo_site_id: "7e47dcab-5715-41b4-9340-c9b7a1b4440c"
   branch: main
 
 locale: zh_Hans
