@@ -18,6 +18,7 @@
 
 <link rel="stylesheet"
       href="css/styles.css">
+<link rel="stylesheet" href="css/decap-posts.css">
 
 </head>
 
@@ -83,7 +84,7 @@
         <a href="index.html">首页</a>
         <a href="maintenance.html">关于我</a>
         <a href="maintenance.html">时间线</a>
-        <a href="maintenance.html">文章</a>
+        <a href="#articles">文章</a>
         <a href="maintenance.html">项目</a>
     </div>
 
@@ -176,7 +177,7 @@
 
         <div class="hero-actions">
 
-            <a href="maintenance.html" class="btn btn-primary">
+            <a href="#articles" class="btn btn-primary">
                 浏览文章
             </a>
 
@@ -241,23 +242,8 @@
         最新文章
     </h2>
 
-    <div class="article-grid">
-
-        <div class="card">
-            <h3>【更新预定】Linex 娱乐台 2022夏季 全新包装制作方/实际拍摄视频</h3>
-            <div class="article-date">2022-05-02</div>
-        </div>
-
-        <div class="card">
-            <h3>【框架】莱涅克斯组成</h3>
-            <div class="article-date">2022-02-06</div>
-        </div>
-
-        <div class="card">
-            <h3>【转推】赤磷工艺 中关于 Linex TV 的介绍</h3>
-            <div class="article-date">2022-02-06</div>
-        </div>
-
+    <div class="article-grid" id="articleGrid" data-limit="3">
+        <p class="article-empty">文章加载中…</p>
     </div>
 
 </section>
@@ -666,6 +652,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 </script>
+<script src="js/articles.js"></script>
 
 </body>
 </html>

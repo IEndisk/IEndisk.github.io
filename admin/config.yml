@@ -1,0 +1,70 @@
+# Decap CMS 配置：北寂 Endisk 个人网站
+# 文档：https://decapcms.org/docs/turbo-connecting-a-site/
+
+backend:
+  name: turbo-github
+  # 在 Decap Turbo 站点 Overview 页面复制 Site ID，替换下面这一行
+  turbo_site_id: "在这里粘贴你的-Turbo-Site-ID"
+  branch: main
+
+locale: zh_Hans
+site_url: https://iendisk.github.io
+
+# 图片在仓库中的保存位置，以及网页中的访问路径
+media_folder: "images/uploads"
+public_folder: "/images/uploads"
+
+collections:
+  - name: site_content
+    label: 网站内容
+    files:
+      - name: posts
+        label: 文章管理
+        file: content/posts.json
+        format: json
+        description: 新增文章后，首页“最新文章”会自动读取这里的数据。
+        fields:
+          - name: posts
+            label: 文章列表
+            label_singular: 文章
+            widget: list
+            summary: "{{fields.date}} · {{fields.title}}"
+            fields:
+              - label: URL 标识
+                name: id
+                widget: string
+                hint: 只能使用小写字母、数字和短横线，例如 linex-2022-summer。发布后不要随意修改，否则旧链接会失效。
+                pattern:
+                  - "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  - "只能使用小写字母、数字和短横线，例如 my-first-post"
+
+              - label: 标题
+                name: title
+                widget: string
+
+              - label: 发布日期
+                name: date
+                widget: datetime
+                date_format: "YYYY-MM-DD"
+                time_format: false
+
+              - label: 是否发布
+                name: published
+                widget: boolean
+                default: true
+
+              - label: 摘要
+                name: excerpt
+                widget: text
+                required: false
+
+              - label: 封面图
+                name: cover
+                widget: image
+                required: false
+                choose_url: true
+
+              - label: 正文
+                name: body
+                widget: markdown
+                hint: 支持 Markdown。图片可直接拖入正文，会上传到 images/uploads。
